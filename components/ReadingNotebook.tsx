@@ -59,16 +59,19 @@ type AyaTarget = {
   sourceNote?: string;
 };
 
-type CardTheme = "classic" | "calendar" | "ink";
-type CardFont = "song" | "hei" | "kai";
+type CardTheme = "classic" | "calendar" | "ink" | "botanical" | "postcard" | "margin" | "night";
+type CardFont = "song" | "hei" | "bold" | "mono";
 type CardPaper = "ivory" | "mint" | "blue" | "rose" | "white";
 type DisplayNote = { text: string; thought?: string; chapter: string; date: string };
 
 const cardThemes: Array<{ id: CardTheme; label: string }> = [
   { id: "classic", label: "经典" }, { id: "calendar", label: "日历" }, { id: "ink", label: "墨白" },
+  { id: "botanical", label: "植物标本" }, { id: "postcard", label: "明信片" },
+  { id: "margin", label: "书页边注" }, { id: "night", label: "夜读" },
 ];
 const cardFonts: Array<{ id: CardFont; label: string }> = [
-  { id: "song", label: "宋体" }, { id: "hei", label: "黑体" }, { id: "kai", label: "楷体" },
+  { id: "song", label: "思源宋体" }, { id: "hei", label: "思源黑体" },
+  { id: "bold", label: "思源粗宋" }, { id: "mono", label: "思源等宽" },
 ];
 const cardPapers: Array<{ id: CardPaper; label: string }> = [
   { id: "ivory", label: "暖纸" }, { id: "mint", label: "薄荷" }, { id: "blue", label: "雾蓝" },
@@ -338,6 +341,7 @@ export default function ReadingNotebook({ books, bookId, onBookChange }: Props) 
         <section className="note-design-sheet" role="dialog" aria-modal="true" aria-labelledby="note-design-title">
           <header><div><span className="eyebrow">NOTE DISPLAY</span><h3 id="note-design-title">笔记展示</h3></div><button type="button" aria-label="关闭展示设置" onClick={() => setDisplayNote(null)}><X size={20}/></button></header>
           <div className={`note-card-preview theme-${cardTheme} font-${cardFont} paper-${cardPaper}`}>
+            <div className="note-card-ornament" aria-hidden="true">{cardTheme === "botanical" ? "✿" : cardTheme === "postcard" ? "✉" : cardTheme === "night" ? "☾" : cardTheme === "margin" ? "❧" : ""}</div>
             <div className="note-card-top">{cardTheme === "calendar" ? <><strong>{displayNote.date}</strong><span>阅读摘记</span></> : <><strong>《{payload.book.title}》</strong><span>摘录于 {displayNote.date}</span></>}</div>
             <blockquote>{displayNote.text}</blockquote>
             {displayNote.thought && <p className="note-card-thought">{displayNote.thought}</p>}

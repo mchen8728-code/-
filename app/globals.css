@@ -827,3 +827,36 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .note-option-row { display: flex; gap: 9px; overflow-x: auto; padding: 2px 2px 6px; }.note-option-row button { flex: 0 0 auto; min-width: 88px; min-height: 46px; border: 2px solid transparent; border-radius: 10px; background: #101112; color: #f6f4ef; font: inherit; font-size: 16px; cursor: pointer; }.note-option-row button[aria-pressed="true"] { border-color: #409efa; }
 .note-color-row { gap: 18px; }.note-option-row .paper-swatch { min-width: 48px; width: 48px; height: 48px; min-height: 48px; border-radius: 50%; }.paper-ivory { background: #fcfaf3 !important; }.paper-mint { background: #edf7ef !important; }.paper-blue { background: #edf4f7 !important; }.paper-rose { background: #fcf1ef !important; }.paper-white { background: #fff !important; }
 .note-design-footer { display: flex; gap: 10px; padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid #464646; }.note-design-footer button { flex: 1; min-height: 46px; border: 1px solid #777; border-radius: 10px; color: #fff; background: #393b39; font-size: 16px; }.note-design-footer button:last-child { background: #235b4c; border-color: #235b4c; }
+
+/* Bundled Chinese typefaces: available in the Android bundle and offline. */
+@font-face { font-family: "Room Serif SC"; src: url("/fonts/noto-serif-sc.woff") format("woff"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Room Sans SC"; src: url("/fonts/noto-sans-sc.woff") format("woff"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Room Mono SC"; src: url("/fonts/noto-sans-mono-sc.woff") format("woff"); font-style: normal; font-weight: 400; font-display: swap; }
+.note-card-preview.font-song { font-family: "Room Serif SC", serif; }
+.note-card-preview.font-hei { font-family: "Room Sans SC", sans-serif; }
+.note-card-preview.font-mono { font-family: "Room Mono SC", monospace; }
+.note-card-preview .note-card-ornament { display: none; }
+.note-card-preview.theme-botanical { --paper: #f5f6ec; position: relative; border: 1px solid #b7c7ab; background: linear-gradient(125deg, #f1f5e7, #fcfcf4 55%, #eef1e8); }
+.note-card-preview.theme-botanical::before { content: ""; position: absolute; top: 18px; right: 17px; bottom: 18px; left: 17px; border: 1px solid #b8c9ad; pointer-events: none; }
+.note-card-preview.theme-botanical .note-card-ornament { display: block; align-self: flex-end; color: #7e9c78; font-size: 44px; line-height: 1; }
+.note-card-preview.theme-botanical blockquote { margin-top: 18px; padding: 0 12px; }.note-card-preview.theme-botanical footer { padding: 0 12px; color: #567457; }
+.note-card-preview.theme-postcard { position: relative; padding: 26px 28px; border: 8px solid transparent; background: linear-gradient(#fff8ec, #fff8ec) padding-box, repeating-linear-gradient(45deg,#b86d62 0 10px,#fff8ec 10px 20px,#607e8d 20px 30px,#fff8ec 30px 40px) border-box; }
+.note-card-preview.theme-postcard .note-card-ornament { display: grid; place-items: center; align-self: end; width: 47px; height: 56px; border: 2px dashed #bd8d77; color: #ad5b4e; font-size: 28px; }
+.note-card-preview.theme-postcard .note-card-top { border-bottom: 1px dashed #ba9d83; padding-bottom: 16px; }.note-card-preview.theme-postcard blockquote { margin: 24px 0; line-height: 1.65; }
+.note-card-preview.theme-margin { --paper: #fbf9f2; position: relative; padding-left: 56px; background-image: repeating-linear-gradient(to bottom, transparent 0 36px, #b3bfd14d 37px 38px); }
+.note-card-preview.theme-margin::before { content: ""; position: absolute; left: 42px; top: 0; bottom: 0; border-left: 2px solid #d99c96; }
+.note-card-preview.theme-margin .note-card-ornament { display: block; position: absolute; left: 13px; top: 68px; font-size: 24px; color: #bd786c; }
+.note-card-preview.theme-margin blockquote { margin: 22px 0; line-height: 1.8; }.note-card-preview.theme-margin .note-card-top { font-size: 15px; }
+.note-card-preview.theme-night { --paper: #172836; color: #f9efd9; background: radial-gradient(circle at 85% 10%, #344e63, #172836 65%); border: 1px solid #6d8091; }
+.note-card-preview.theme-night .note-card-ornament { display: block; align-self: flex-end; font-size: 43px; line-height: 1; color: #e9d19b; }
+.note-card-preview.theme-night .note-card-top { color: #d1dbe1; }.note-card-preview.theme-night blockquote { margin: auto 0; padding: 30px 0; border-top: 1px solid #81909a77; border-bottom: 1px solid #81909a77; }
+.note-card-preview.theme-night footer { color: #d1dbe1; padding-top: 16px; }
+.note-card-preview.theme-botanical { background: linear-gradient(125deg, color-mix(in srgb, var(--paper), #dce9d4 35%), var(--paper) 55%, color-mix(in srgb, var(--paper), #dce9d4 25%)); }
+.note-card-preview.theme-postcard { background: linear-gradient(var(--paper), var(--paper)) padding-box, repeating-linear-gradient(45deg,#b86d62 0 10px,var(--paper) 10px 20px,#607e8d 20px 30px,var(--paper) 30px 40px) border-box; }
+.note-card-preview.theme-margin { background-color: var(--paper); }
+.note-card-preview.theme-ink.paper-mint { --paper: #27392e; }.note-card-preview.theme-ink.paper-blue { --paper: #253544; }.note-card-preview.theme-ink.paper-rose { --paper: #423031; }.note-card-preview.theme-ink.paper-white { --paper: #393a37; }
+.note-card-preview.theme-night.paper-mint { --paper: #163f38; }.note-card-preview.theme-night.paper-blue { --paper: #172836; }.note-card-preview.theme-night.paper-rose { --paper: #40303f; }.note-card-preview.theme-night.paper-white { --paper: #333844; }
+.note-card-preview.theme-night { background: radial-gradient(circle at 85% 10%, color-mix(in srgb,var(--paper),white 20%),var(--paper) 65%); }
+@font-face { font-family: "Room Bold Serif SC"; src: url("/fonts/noto-serif-bold-sc.woff") format("woff"); font-style: normal; font-weight: 700; font-display: swap; }
+.note-card-preview.font-bold { font-family: "Room Bold Serif SC", serif; }
+.note-card-preview.font-bold blockquote { font-weight: 700; }
