@@ -1,0 +1,30 @@
+.native-update-prompt {
+  position: fixed;
+  z-index: 120;
+  left: 16px;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #b9c9bd;
+  border-radius: 16px;
+  background: #f6faf4;
+  box-shadow: 0 8px 30px #183b3126;
+  color: #23453d;
+  font-size: 16px;
+}
+.native-update-prompt span { flex: 1 1 100%; font-weight: 700; }
+.native-update-prompt button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #56786d;
+  border-radius: 10px;
+  background: #dcebe1;
+  color: #23453d;
+  font: inherit;
+  cursor: pointer;
+}
+.native-update-prompt button:last-child { background: transparent; border-color: transparent; }

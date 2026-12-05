@@ -5,6 +5,8 @@ import { Browser } from "@capacitor/browser";
 import { Network } from "@capacitor/network";
 import { StatusBar, Style } from "@capacitor/status-bar";
 import WeReadConnection from "@/components/WeReadConnection";
+import NativeUpdatePrompt from "./NativeUpdatePrompt";
+import "./update.css";
 import RoomPage from "@/app/room/page";
 import ReadingRoom from "@/app/reading-room";
 import SecondaryPageShell from "@/components/SecondaryPageShell";
@@ -72,4 +74,4 @@ function NativeApp() {
   return <SecondaryPageShell title={screen[0]}><ReadingRoom section={screen[1]} /></SecondaryPageShell>;
 }
 
-createRoot(document.getElementById("root")!).render(<><WeReadConnection /><NativeApp /></>);
+createRoot(document.getElementById("root")!).render(<><WeReadConnection /><NativeUpdatePrompt /><NativeApp /></>);

@@ -96,4 +96,4 @@ jobs:
             jingjing-reading-room-1.1.0.apk SHA256SUMS.txt \
             --target "$GITHUB_SHA" \
             --title '璟璟的共读小屋 Android 1.1.0' \
-            --notes '可直接安装的 Android APK（调试签名）。内置小屋和阿砚素材，支持离线查看本地内容；新增刷新、重联及微信读书 API Key 重新接入。微信读书同步需要联网并配置有效 Key。'
+            --notes '新版 APK。打开已安装的小屋时会检查 GitHub 最新版本并提示下载；安装更新需在 Android 上确认。已从书架移出的书籍笔记可从「我的笔记」读取。签名与已安装版本一致时可覆盖安装。'

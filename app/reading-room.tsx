@@ -66,6 +66,8 @@ const mcpTools = [
 export default function ReadingRoom({ section = "all" }: { section?: "all" | "library" | "timeline" | "notes" | "reading" | "aftertaste" | "bookplates" | "relations" | "year" | "old" }) {
   const [shelf, setShelf] = useState<ShelfData | null>(null);
   const [notebooks, setNotebooks] = useState<Notebook[]>([]);
+  const [notebookError, setNotebookError] = useState("");
+  const [selectedNoteId, setSelectedNoteId] = useState("");
   const [selected, setSelected] = useState<Book | null>(null);
   const [query, setQuery] = useState("");
   const [loadingShelf, setLoadingShelf] = useState(true);
@@ -77,29 +79,32 @@ export default function ReadingRoom({ section = "all" }: { section?: "all" | "li
   const loadLibrary = useCallback(() => {
     setLoadingShelf(true);
     setShelfError("");
+    setNotebookError("");
     window.dispatchEvent(new Event("reading-room:sync-start"));
-    return Promise.all([
-      appFetch("/api/weread/shelf").then((response) => {
-        if (!response.ok) throw new Error("书架暂时没有拉到");
-        return Promise.all([response.json() as Promise<ShelfData>, Promise.resolve(response.headers.get("X-Reading-Room-Cache") === "stale")]);
-      }),
-      appFetch("/api/weread/notebooks").then(async (response) => ({
-        data: response.ok ? await response.json() as { books?: Notebook[] } : { books: [] as Notebook[] },
-        stale: response.headers.get("X-Reading-Room-Cache") === "stale",
-      })),
-    ])
-      .then(([[shelfData, shelfStale], noteResult]) => {
-        setShelf(shelfData);
-        setNotebooks(noteResult.data.books ?? []);
-        const remembered = window.localStorage.getItem("reading-room:v1:last-book");
-        setSelected(shelfData.books?.find((book: Book) => book.bookId === remembered) ?? shelfData.books?.[0] ?? null);
-        if (!shelfStale && !noteResult.stale) window.dispatchEvent(new Event("reading-room:sync-success"));
-      })
-      .catch((error) => {
-        setShelfError(error instanceof Error ? error.message : "加载失败");
-        window.dispatchEvent(new CustomEvent("reading-room:sync-error", { detail: { message: error instanceof Error ? error.message : "同步失败，请重试" } }));
-      })
-      .finally(() => setLoadingShelf(false));
+    const shelfRequest = appFetch("/api/weread/shelf").then(async (response) => {
+      if (!response.ok) throw new Error("书架暂时没有拉到");
+      const data = await response.json() as ShelfData;
+      setShelf(data);
+      const remembered = window.localStorage.getItem("reading-room:v1:last-book");
+      setSelected(data.books?.find((book) => book.bookId === remembered) ?? data.books?.[0] ?? null);
+      return response.headers.get("X-Reading-Room-Cache") === "stale";
+    }).catch((error) => {
+      setShelfError(error instanceof Error ? error.message : "书架加载失败");
+      return true;
+    }).finally(() => setLoadingShelf(false));
+    const notebooksRequest = appFetch("/api/weread/notebooks").then(async (response) => {
+      if (!response.ok) throw new Error("我的笔记暂时没有同步好");
+      const data = await response.json() as { books?: Notebook[] };
+      setNotebooks(data.books ?? []);
+      setSelectedNoteId((current) => current || window.localStorage.getItem("reading-room:v1:notes-filter") || "");
+      return response.headers.get("X-Reading-Room-Cache") === "stale";
+    }).catch((error) => {
+      setNotebookError(error instanceof Error ? error.message : "笔记加载失败");
+      return true;
+    });
+    return Promise.all([shelfRequest, notebooksRequest]).then(([shelfStale, notesStale]) => {
+      if (!shelfStale && !notesStale) window.dispatchEvent(new Event("reading-room:sync-success"));
+    });
   }, []);
 
   useEffect(() => {
@@ -139,6 +144,8 @@ export default function ReadingRoom({ section = "all" }: { section?: "all" | "li
       .slice(0, 80);
   }, [query, shelf]);
 
+  const noteBooks = useMemo(() => notebooks.map(({ bookId, title, author }) => ({ bookId, title, author })), [notebooks]);
+  const activeNoteId = noteMap.has(selectedNoteId) ? selectedNoteId : notebooks[0]?.bookId ?? "";
   const selectedNotebook = selected ? noteMap.get(selected.bookId) : undefined;
 
   async function copyText(value: string, key: "endpoint" | string) {
@@ -159,9 +166,9 @@ export default function ReadingRoom({ section = "all" }: { section?: "all" | "li
   }, [chooseBook, shelf]);
 
   const openNotes = useCallback((bookId: string) => {
-    chooseBookById(bookId);
+    setSelectedNoteId(bookId);
     window.setTimeout(() => document.getElementById("my-notes")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
-  }, [chooseBookById]);
+  }, []);
 
   const talkAboutBook = useCallback((bookId: string) => {
     chooseBookById(bookId);
@@ -276,10 +283,11 @@ export default function ReadingRoom({ section = "all" }: { section?: "all" | "li
           </article>
 
           <div id="my-notes">
+            {notebookError && <div className="error-state">{notebookError} <button type="button" onClick={() => void loadLibrary()}>重试</button></div>}
             <ReadingNotebook
-              books={(shelf?.books ?? []).map((book) => ({ bookId: book.bookId, title: book.title, author: book.author }))}
-              bookId={selected?.bookId}
-              onBookChange={chooseBookById}
+              books={noteBooks}
+              bookId={activeNoteId}
+              onBookChange={setSelectedNoteId}
             />
           </div>
 
