@@ -59,6 +59,33 @@ type AyaTarget = {
   sourceNote?: string;
 };
 
+type CardTheme = "classic" | "calendar" | "ink";
+type CardFont = "song" | "hei" | "kai";
+type CardPaper = "ivory" | "mint" | "blue" | "rose" | "white";
+type DisplayNote = { text: string; thought?: string; chapter: string; date: string };
+
+const cardThemes: Array<{ id: CardTheme; label: string }> = [
+  { id: "classic", label: "经典" }, { id: "calendar", label: "日历" }, { id: "ink", label: "墨白" },
+];
+const cardFonts: Array<{ id: CardFont; label: string }> = [
+  { id: "song", label: "宋体" }, { id: "hei", label: "黑体" }, { id: "kai", label: "楷体" },
+];
+const cardPapers: Array<{ id: CardPaper; label: string }> = [
+  { id: "ivory", label: "暖纸" }, { id: "mint", label: "薄荷" }, { id: "blue", label: "雾蓝" },
+  { id: "rose", label: "浅粉" }, { id: "white", label: "纯白" },
+];
+
+function loadCardStyle() {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem("reading-room:note-card-style") || "{}") as Record<string, string>;
+    return {
+      theme: cardThemes.find((item) => item.id === saved.theme)?.id ?? "classic",
+      font: cardFonts.find((item) => item.id === saved.font)?.id ?? "song",
+      paper: cardPapers.find((item) => item.id === saved.paper)?.id ?? "ivory",
+    };
+  } catch { return { theme: "classic" as CardTheme, font: "song" as CardFont, paper: "ivory" as CardPaper }; }
+}
+
 type Props = {
   books: NotebookBook[];
   bookId?: string;
@@ -95,6 +122,18 @@ export default function ReadingNotebook({ books, bookId, onBookChange }: Props) 
   const [toast, setToast] = useState("");
   const [traceVersion, setTraceVersion] = useState(0);
   const [reloadToken, setReloadToken] = useState(0);
+  const [displayNote, setDisplayNote] = useState<DisplayNote | null>(null);
+  const [cardTheme, setCardTheme] = useState<CardTheme>("classic");
+  const [cardFont, setCardFont] = useState<CardFont>("song");
+  const [cardPaper, setCardPaper] = useState<CardPaper>("ivory");
+
+  useEffect(() => {
+    const saved = loadCardStyle();
+    setCardTheme(saved.theme); setCardFont(saved.font); setCardPaper(saved.paper);
+  }, []);
+  useEffect(() => {
+    window.localStorage.setItem("reading-room:note-card-style", JSON.stringify({ theme: cardTheme, font: cardFont, paper: cardPaper }));
+  }, [cardTheme, cardFont, cardPaper]);
 
 
   useEffect(() => {
@@ -109,6 +148,7 @@ export default function ReadingNotebook({ books, bookId, onBookChange }: Props) 
     const timer = window.setTimeout(() => {
       window.localStorage.setItem("reading-room:v1:notes-filter", bookId);
       setLoading(true);
+      setPayload(null);
       setError("");
       window.dispatchEvent(new Event("reading-room:sync-start"));
       appFetch(`/api/weread/notes?book_id=${encodeURIComponent(bookId)}`, { cache: "no-store", signal: controller.signal })
@@ -272,7 +312,7 @@ export default function ReadingNotebook({ books, bookId, onBookChange }: Props) 
               <article className="note-entry" key={`highlight-${item.id}`}>
                 <div className="note-entry-meta"><span className="note-kind highlight-kind">微信读书原有划线</span><time>{shortDate(item.createdAt)}</time></div>
                 <blockquote>{item.text}</blockquote>
-                <button type="button" className="call-aya" onClick={() => callAya({ chapterUid: item.chapterUid, chapterTitle: item.chapterTitle, highlightId: item.id, sourceText: item.text })}>🐷 叫阿砚</button>
+                <div className="note-entry-actions"><button type="button" className="note-design" onClick={() => setDisplayNote({ text: item.text, chapter: group.title, date: shortDate(item.createdAt) })}>展示样式</button><button type="button" className="call-aya" onClick={() => callAya({ chapterUid: item.chapterUid, chapterTitle: item.chapterTitle, highlightId: item.id, sourceText: item.text })}>🐷 叫阿砚</button></div>
               </article>
             ))}
             {group.notes.map((item) => (
@@ -280,7 +320,7 @@ export default function ReadingNotebook({ books, bookId, onBookChange }: Props) 
                 <div className="note-entry-meta"><span className="note-kind personal-kind">璟璟原有笔记</span><time>{shortDate(item.createdAt)}</time></div>
                 {item.sourceText && <blockquote>{item.sourceText}</blockquote>}
                 <p>{item.content}</p>
-                <button type="button" className="call-aya" onClick={() => callAya({ chapterUid: item.chapterUid, chapterTitle: item.chapterTitle, noteId: item.id, sourceText: item.sourceText || undefined, sourceNote: item.content })}>🐷 叫阿砚</button>
+                <div className="note-entry-actions"><button type="button" className="note-design" onClick={() => setDisplayNote({ text: item.sourceText || item.content, thought: item.sourceText ? item.content : undefined, chapter: group.title, date: shortDate(item.createdAt) })}>展示样式</button><button type="button" className="call-aya" onClick={() => callAya({ chapterUid: item.chapterUid, chapterTitle: item.chapterTitle, noteId: item.id, sourceText: item.sourceText || undefined, sourceNote: item.content })}>🐷 叫阿砚</button></div>
               </article>
             ))}
             {group.traces.map((trace) => (
@@ -293,6 +333,24 @@ export default function ReadingNotebook({ books, bookId, onBookChange }: Props) 
           </div>
         </details>
       ))}
+
+      {displayNote && payload && <div className="note-design-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setDisplayNote(null); }}>
+        <section className="note-design-sheet" role="dialog" aria-modal="true" aria-labelledby="note-design-title">
+          <header><div><span className="eyebrow">NOTE DISPLAY</span><h3 id="note-design-title">笔记展示</h3></div><button type="button" aria-label="关闭展示设置" onClick={() => setDisplayNote(null)}><X size={20}/></button></header>
+          <div className={`note-card-preview theme-${cardTheme} font-${cardFont} paper-${cardPaper}`}>
+            <div className="note-card-top">{cardTheme === "calendar" ? <><strong>{displayNote.date}</strong><span>阅读摘记</span></> : <><strong>《{payload.book.title}》</strong><span>摘录于 {displayNote.date}</span></>}</div>
+            <blockquote>{displayNote.text}</blockquote>
+            {displayNote.thought && <p className="note-card-thought">{displayNote.thought}</p>}
+            <footer><span>{displayNote.chapter}</span><strong>{payload.book.author || payload.book.title}</strong></footer>
+          </div>
+          <div className="note-design-options">
+            <fieldset><legend>主题</legend><div className="note-option-row">{cardThemes.map((item) => <button key={item.id} type="button" aria-pressed={cardTheme === item.id} onClick={() => setCardTheme(item.id)}>{item.label}</button>)}</div></fieldset>
+            <fieldset><legend>字体</legend><div className="note-option-row">{cardFonts.map((item) => <button key={item.id} type="button" aria-pressed={cardFont === item.id} onClick={() => setCardFont(item.id)}>{item.label}</button>)}</div></fieldset>
+            <fieldset><legend>背景</legend><div className="note-option-row note-color-row">{cardPapers.map((item) => <button key={item.id} type="button" className={`paper-swatch paper-${item.id}`} aria-label={item.label} title={item.label} aria-pressed={cardPaper === item.id} onClick={() => setCardPaper(item.id)} />)}</div></fieldset>
+          </div>
+          <div className="note-design-footer"><button type="button" onClick={async () => { await copyText(`${displayNote.text}${displayNote.thought ? `\n\n${displayNote.thought}` : ""}\n——《${payload.book.title}》`); setToast("笔记文字已复制"); }}>复制文字</button><button type="button" onClick={() => setDisplayNote(null)}>确定</button></div>
+        </section>
+      </div>}
 
       {ayaTarget && payload && (
         <div className="aya-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setAyaTarget(null); }}>
