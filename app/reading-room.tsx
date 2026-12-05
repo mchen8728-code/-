@@ -96,7 +96,7 @@ export default function ReadingRoom({ section = "all" }: { section?: "all" | "li
       if (!response.ok) throw new Error("我的笔记暂时没有同步好");
       const data = await response.json() as { books?: Notebook[] };
       setNotebooks(data.books ?? []);
-      setSelectedNoteId((current) => current || window.localStorage.getItem("reading-room:v1:notes-filter") || "");
+      setSelectedNoteId((current) => new URLSearchParams(window.location.search).get("book_id") || current || window.localStorage.getItem("reading-room:v1:notes-filter") || "");
       return response.headers.get("X-Reading-Room-Cache") === "stale";
     }).catch((error) => {
       setNotebookError(error instanceof Error ? error.message : "笔记加载失败");
