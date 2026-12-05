@@ -96,10 +96,6 @@ export default function ReadingNotebook({ books, bookId, onBookChange }: Props) 
   const [traceVersion, setTraceVersion] = useState(0);
   const [reloadToken, setReloadToken] = useState(0);
 
-  useEffect(() => {
-    const saved = window.localStorage.getItem("reading-room:v1:notes-filter");
-    if (saved && books.some((book) => book.bookId === saved) && !bookId) onBookChange(saved);
-  }, [bookId, books, onBookChange]);
 
   useEffect(() => {
     const retry = () => setReloadToken((value) => value + 1);
@@ -108,7 +104,7 @@ export default function ReadingNotebook({ books, bookId, onBookChange }: Props) 
   }, []);
 
   useEffect(() => {
-    if (!bookId) return;
+    if (!bookId) { setPayload(null); return; }
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       window.localStorage.setItem("reading-room:v1:notes-filter", bookId);
@@ -259,6 +255,7 @@ export default function ReadingNotebook({ books, bookId, onBookChange }: Props) 
       </div>
 
       <p className="notes-privacy">只同步你的划线、想法与其合法摘要；不读取或保存付费书籍正文。</p>
+      {!bookId && !error && <div className="notes-empty">我的笔记里还没有可同步的书。</div>}
       {loading && <div className="notes-loading"><LoaderCircle className="spin" size={18} />阿砚正在整理笔记…</div>}
       {error && <div className="notes-error"><span>{error}</span><button type="button" onClick={() => setReloadToken((value) => value + 1)}><RefreshCw size={15} />稍后再试</button></div>}
       {!loading && !error && payload && chapterGroups.length === 0 && <div className="notes-empty">这本书暂时没有可同步的划线或笔记。</div>}
