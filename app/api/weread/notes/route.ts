@@ -1,21 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getHighlights, getPersonalReviews, resolveBook, unixDate } from "@/lib/weread";
+import { getHighlights, getPersonalReviews, unixDate, wereadApi, type WeReadBook } from "@/lib/weread";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   try {
     const bookId = request.nextUrl.searchParams.get("book_id") || undefined;
-    const book = await resolveBook(bookId);
+    if (!bookId) return NextResponse.json({ error: "请先选择一本有笔记的书" }, { status: 400 });
+    // Notebook books may have been removed from the shelf. Resolve metadata directly.
+    const book = await wereadApi<WeReadBook>("/book/info", { bookId });
     const [highlightData, reviews] = await Promise.all([
-      getHighlights(book.bookId),
-      getPersonalReviews(book.bookId, 100),
+      getHighlights(bookId),
+      getPersonalReviews(bookId, 100),
     ]);
     const chapters = highlightData.chapters;
     const chapterMap = new Map(chapters.map((chapter) => [chapter.chapterUid, chapter.title || `第 ${chapter.chapterIdx ?? "?"} 章`]));
 
     return NextResponse.json({
-      book: { bookId: String(book.bookId), title: book.title, author: book.author ?? "", deepLink: book.deepLink ?? null },
+      book: { bookId: String(book.bookId ?? bookId), title: book.title, author: book.author ?? "", deepLink: book.deepLink ?? null },
       highlights: highlightData.highlights.slice(0, 200).map((item) => ({
         id: item.bookmarkId || `${item.chapterUid}-${item.range}`,
         chapterUid: item.chapterUid ?? null,
