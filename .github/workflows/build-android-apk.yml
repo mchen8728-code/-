@@ -56,7 +56,7 @@ jobs:
         run: |
           mkdir -p public/fonts
           base='https://jingjing-weread-room.mchen8728.chatgpt.site/fonts'
-          for name in noto-serif-sc noto-sans-sc noto-serif-bold-sc noto-sans-mono-sc; do
+          for name in noto-serif-sc noto-sans-sc noto-serif-bold-sc noto-sans-mono-sc long-cang-sc ma-shan-zheng-sc; do
             curl --fail --location --retry 3 --silent --show-error "$base/$name.woff" -o "public/fonts/$name.woff"
           done
           cat <<'CHECKSUMS' | sha256sum -c -
@@ -64,6 +64,8 @@ jobs:
           3e23f2ce39c72c69e340a2c086d6b38c990a7108186fa4e95d82e045fa2a7248  public/fonts/noto-sans-sc.woff
           12d3e6fe438bc2ac1726ab1f5cea1426d646aa9cf5a7e0677df462b43f345003  public/fonts/noto-serif-bold-sc.woff
           5a1690f359fd943d6ab47a13b1a04e5d2901a96fe023d854d3ec698e41330959  public/fonts/noto-serif-sc.woff
+          936022edb86590c278fe9522657c9bf936bf4cc157ffa287289f59d688550049  public/fonts/long-cang-sc.woff
+          0e606ca22431696db0e8b557a8880be7eea710e0eee7d5b988560a216de9a639  public/fonts/ma-shan-zheng-sc.woff
           CHECKSUMS
       - name: Build local bundle and sync Capacitor
         run: npm run android:sync && npm run native:verify

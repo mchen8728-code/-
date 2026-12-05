@@ -60,7 +60,7 @@ type AyaTarget = {
 };
 
 type CardTheme = "classic" | "calendar" | "ink" | "botanical" | "postcard" | "margin" | "night";
-type CardFont = "song" | "hei" | "bold" | "mono";
+type CardFont = "song" | "hei" | "bold" | "mono" | "longcang" | "mashan";
 type CardPaper = "ivory" | "mint" | "blue" | "rose" | "white";
 type DisplayNote = { text: string; thought?: string; chapter: string; date: string };
 
@@ -72,6 +72,7 @@ const cardThemes: Array<{ id: CardTheme; label: string }> = [
 const cardFonts: Array<{ id: CardFont; label: string }> = [
   { id: "song", label: "思源宋体" }, { id: "hei", label: "思源黑体" },
   { id: "bold", label: "思源粗宋" }, { id: "mono", label: "思源等宽" },
+  { id: "longcang", label: "龙藏书法" }, { id: "mashan", label: "马善政书法" },
 ];
 const cardPapers: Array<{ id: CardPaper; label: string }> = [
   { id: "ivory", label: "暖纸" }, { id: "mint", label: "薄荷" }, { id: "blue", label: "雾蓝" },

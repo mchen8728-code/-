@@ -860,3 +860,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @font-face { font-family: "Room Bold Serif SC"; src: url("/fonts/noto-serif-bold-sc.woff") format("woff"); font-style: normal; font-weight: 700; font-display: swap; }
 .note-card-preview.font-bold { font-family: "Room Bold Serif SC", serif; }
 .note-card-preview.font-bold blockquote { font-weight: 700; }
+@font-face { font-family: "Room Long Cang"; src: url("/fonts/long-cang-sc.woff") format("woff"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Room Ma Shan Zheng"; src: url("/fonts/ma-shan-zheng-sc.woff") format("woff"); font-style: normal; font-weight: 400; font-display: swap; }
+.note-card-preview.font-longcang { font-family: "Room Long Cang", "Room Serif SC", serif; }
+.note-card-preview.font-mashan { font-family: "Room Ma Shan Zheng", "Room Serif SC", serif; }
+
+/* The card stays in view while only the controls scroll. */
+.note-design-sheet { height: min(94dvh, 860px); display: flex; flex-direction: column; overflow: hidden; }
+.note-design-sheet > header, .note-design-footer { flex: 0 0 auto; }
+.note-design-sheet .note-card-preview { flex: 0 0 auto; height: clamp(220px, 42dvh, 390px); min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.note-design-sheet .note-design-options { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+@media (max-height: 640px) { .note-design-sheet .note-card-preview { height: min(35dvh, 250px); } }
