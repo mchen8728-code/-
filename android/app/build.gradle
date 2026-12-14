@@ -4,7 +4,7 @@ android {
     namespace "com.jingjing.readingroom"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.jingjing.readingroom"
+        applicationId "com.jingjing.readingroom.direct"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode Integer.parseInt(System.getenv('ANDROID_VERSION_CODE') ?: '2')

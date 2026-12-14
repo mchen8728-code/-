@@ -3,7 +3,7 @@
     <shortcut android:shortcutId="reading_update" android:enabled="true"
         android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/update_shortcut">
         <intent android:action="com.jingjing.readingroom.CHECK_UPDATE"
-            android:targetPackage="com.jingjing.readingroom"
+            android:targetPackage="com.jingjing.readingroom.direct"
             android:targetClass="com.jingjing.readingroom.MainActivity" />
     </shortcut>
 </shortcuts>

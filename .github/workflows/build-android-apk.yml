@@ -17,7 +17,7 @@ on:
       - 'vite.native.config.ts'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: android-apk-${{ github.ref }}
@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   build-android-apk:
-    name: Build and publish APK
+    name: Build APK for offline signing
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -102,13 +102,4 @@ jobs:
             SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
-      - name: Publish GitHub download
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          gh release create "android-1.1.0-${GITHUB_RUN_NUMBER}" \
-            jingjing-reading-room-1.1.0.apk SHA256SUMS.txt \
-            --target "$GITHUB_SHA" \
-            --title '璟璟的共读小屋 Android 1.1.0' \
-            --notes '新版 APK。打开已安装的小屋时会检查 GitHub 最新版本并提示下载；安装更新需在 Android 上确认。已从书架移出的书籍笔记可从「我的笔记」读取。签名与已安装版本一致时可覆盖安装。'
+      # Production signing and publication are separate. Never publish a disposable debug signer.

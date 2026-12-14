@@ -23,15 +23,13 @@ import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.net.ssl.HttpsURLConnection;
-import org.json.JSONArray;
 import org.json.JSONObject;
 
 @CapacitorPlugin(name = "RoomUpdater")
 public final class RoomUpdater extends Plugin {
     private static final String CHECK = "com.jingjing.readingroom.CHECK_UPDATE";
-    private static final String REPO = "mchen8728-code/-";
-    private static final String API = "https://api.github.com/repos/" + REPO + "/releases/latest";
-    private static final String BASE = "https://github.com/" + REPO + "/releases/download/";
+    private static final String BASE = "https://jingjing-weread-room.mchen8728.chatgpt.site/room-apk/";
+    private static final String API = BASE + "latest.json";
     private static final Pattern TAG = Pattern.compile("android-(\\d+\\.\\d+\\.\\d+)-(\\d{1,8})");
     private static final long LIMIT = 160L * 1024 * 1024;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -39,9 +37,9 @@ public final class RoomUpdater extends Plugin {
     private volatile boolean cancelled;
 
     private static final class Release {
-        String tag, filename, version, digest;
+        String tag, version, digest;
         long build, size;
-        String url(String asset) { return BASE + tag + "/" + asset; }
+        int parts;
     }
 
     @Override protected void handleOnDestroy() {
@@ -73,9 +71,7 @@ public final class RoomUpdater extends Plugin {
             String h = u.getHost();
             if (!"https".equals(u.getProtocol()) || u.getUserInfo()!=null ||
                     (u.getPort()!=-1 && u.getPort()!=443) ||
-                    !(h.equals("github.com") || h.equals("api.github.com") ||
-                    h.equals("release-assets.githubusercontent.com") || h.equals("objects.githubusercontent.com") ||
-                    h.equals("github-releases.githubusercontent.com"))) throw new IOException();
+                    !h.equals("jingjing-weread-room.mchen8728.chatgpt.site")) throw new IOException();
             HttpsURLConnection c = (HttpsURLConnection) u.openConnection();
             c.setConnectTimeout(14000);
             c.setReadTimeout(30000);
@@ -120,17 +116,11 @@ public final class RoomUpdater extends Plugin {
         if(!m.matches()) throw new IOException();
         r.version = m.group(1);
         r.build = 1000L + Long.parseLong(m.group(2));
-        r.filename = "jingjing-reading-room-" + r.version + ".apk";
-        JSONArray assets = info.getJSONArray("assets");
-        for(int i=0;i<assets.length();i++) {
-            JSONObject a = assets.getJSONObject(i);
-            if(r.filename.equals(a.optString("name")) && r.url(r.filename).equals(a.optString("browser_download_url"))) {
-                r.size = a.getLong("size");
-                String digest = a.optString("digest","");
-                if(digest.matches("sha256:[0-9a-f]{64}")) r.digest = digest.substring(7);
-            }
-        }
-        if(r.size<=0 || r.size>LIMIT) throw new IOException();
+        r.digest = info.getString("sha256");
+        r.size = info.getLong("size");
+        r.parts = info.getInt("parts");
+        if(r.size<=0 || r.size>LIMIT || r.parts<1 || r.parts>16 || !r.digest.matches("[a-f0-9]{64}") ||
+           !getContext().getPackageName().equals(info.getString("package")) || r.build!=info.getLong("code")) throw new IOException();
         return r;
     }
 
@@ -208,33 +198,32 @@ public final class RoomUpdater extends Plugin {
             try {
                 if(r==null || !r.tag.equals(call.getString("tag")) || r.build<=version(installed(0))) throw new SecurityException();
                 if(!directory().isDirectory() && !directory().mkdirs()) throw new IOException();
-                if(r.digest==null) {
-                    String text=read(r.url("SHA256SUMS.txt"),8192);
-                    Matcher m=Pattern.compile("(?m)^([a-fA-F0-9]{64})[ \\t]+\\*?"+Pattern.quote(r.filename)+"\\r?$").matcher(text);
-                    if(!m.find())throw new SecurityException();
-                    r.digest=m.group(1).toLowerCase(java.util.Locale.ROOT);
-                }
                 File target=apk(r);
                 if(target.exists()) {
                     try { verify(r,target); if(!cancelled){call.resolve();return;} }
                     catch(Exception invalid){target.delete();}
                 }
                 if(cancelled)throw new InterruptedIOException();
-                HttpsURLConnection c=open(r.url(r.filename));
-                try(InputStream in=c.getInputStream();FileOutputStream out=new FileOutputStream(part)){
+                try(FileOutputStream out=new FileOutputStream(part)){
                     byte[] buf=new byte[65536];
                     int count,previous=-1;
                     long total=0;
-                    while((count=in.read(buf))!=-1) {
-                        if(cancelled || Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
-                        total+=count;
-                        if(total>r.size) throw new SecurityException();
-                        out.write(buf,0,count);
-                        int p=(int)(100*total/r.size);
-                        if(p!=previous){progress(p);previous=p;}
+                    for(int n=0;n<r.parts;n++){
+                        if(cancelled)throw new InterruptedIOException();
+                        HttpsURLConnection c=open(BASE+r.tag+"-"+n+".bin");
+                        try(InputStream in=c.getInputStream()){
+                            while((count=in.read(buf))!=-1) {
+                                if(cancelled || Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
+                                total+=count;
+                                if(total>r.size) throw new SecurityException();
+                                out.write(buf,0,count);
+                                int p=(int)(100*total/r.size);
+                                if(p!=previous){progress(p);previous=p;}
+                            }
+                        }finally{c.disconnect();}
                     }
                     if(total!=r.size)throw new IOException();
-                }finally{c.disconnect();}
+                }
                 verify(r,part);
                 if(cancelled)throw new InterruptedIOException();
                 if(!part.renameTo(target))throw new IOException();

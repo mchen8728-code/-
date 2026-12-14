@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">璟璟的共读小屋</string>
-    <string name="title_activity_main">璟璟的共读小屋</string>
-    <string name="package_name">com.jingjing.readingroom</string>
-    <string name="custom_url_scheme">com.jingjing.readingroom</string>
+    <string name="app_name">共读小屋 · 小令</string>
+    <string name="title_activity_main">共读小屋 · 小令</string>
+    <string name="package_name">com.jingjing.readingroom.direct</string>
+    <string name="custom_url_scheme">com.jingjing.readingroom.direct</string>
     <string name="update_shortcut">检查更新</string>
 </resources>
