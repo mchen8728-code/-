@@ -29,7 +29,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       ANDROID_VERSION_CODE: ${{ github.run_number }}
     steps:
       - name: Check out repository
@@ -69,26 +68,12 @@ jobs:
           CHECKSUMS
       - name: Build local bundle and sync Capacitor
         run: npm run android:sync && npm run native:verify
-      - name: Restore debug signing key
-        if: env.ANDROID_KEYSTORE_BASE64 == ''
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: android-debug-signing-v1-${{ github.repository_id }}
-      - name: Prepare configured signing key
-        if: env.ANDROID_KEYSTORE_BASE64 != ''
-        run: printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/jingjing-release.jks"
       - name: Build APK
         working-directory: android
-        env:
-          ANDROID_KEYSTORE_PATH: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && format('{0}/jingjing-release.jks', runner.temp) || '' }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           export ANDROID_VERSION_CODE=$((ANDROID_VERSION_CODE + 1000))
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug || (sleep 15 && ./gradlew assembleDebug)
       - name: Prepare download
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk jingjing-reading-room-1.1.0.apk
