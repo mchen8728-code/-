@@ -44,3 +44,11 @@
 .lm .lm-method button[aria-pressed=true]{background:#fffef9;box-shadow:0 1px 4px #2748381a;font-weight:600}
 .lm form p{font-size:.94rem;margin:4px 0}
 .lm .lm-notice{max-height:22dvh;overflow:auto}
+.lm-revisit{margin-bottom:18px;border-bottom:1px dashed #c8cebe;padding-bottom:16px}
+.lm-revisit small{display:block;margin-top:8px}
+.note-entry .lm-margin{background:#eff3e8;border-radius:4px 13px 13px 4px;border-left:3px solid #89a481;margin:12px 0 2px;padding:11px 14px 6px;color:#355744}
+.lm-margin>div{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:600}
+.note-entry .lm-margin p{color:#304b3e;font:15px/1.75 Georgia,"Songti SC",serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.note-entry .lm-margin time{color:#596e60;font-weight:400;font-size:11px}
+.lm-chapter{color:#477453}
+.lm-margin .lm-reply{border:0;background:none;display:flex;align-items:center;color:#325844;font-size:13px;gap:6px;padding:0;min-height:38px;margin-left:auto;cursor:pointer}

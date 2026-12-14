@@ -7,4 +7,4 @@ export async function deviceProof(key: string, device: string, stamp: number) {
 }
 export type PageMark = { book:string; title:string; author:string; chapter:string; mark:string; quote:string; note:string };
 export type Letter = {seq:number; id:string; topic:string; role:"jing"|"ling"; body:string; page:PageMark; parent:string|null; created:number};
-export type Prefs = {since:number; checked:number|null; failed:number|null};
+export type Prefs = {revisit?:boolean; revisitChecked?:number; revisitFailed?:boolean; since:number; checked:number|null; failed:number|null};

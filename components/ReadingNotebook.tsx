@@ -1,6 +1,6 @@
 "use client";
 
-import LingMail from "@/components/LingMail";
+import LingMail, { PageComment, usePageComments } from "@/components/LingMail";
 
 import {
   BookOpenCheck,
@@ -120,6 +120,7 @@ function shortDate(value: string | null) {
 
 export default function ReadingNotebook({ books, bookId, onBookChange }: Props) {
   const [payload, setPayload] = useState<NotesPayload | null>(null);
+  const comments=usePageComments(bookId||"");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [ayaTarget, setAyaTarget] = useState<AyaTarget | null>(null);
@@ -310,7 +311,7 @@ export default function ReadingNotebook({ books, bookId, onBookChange }: Props) 
         <details className="chapter-notes" key={`${group.uid}-${group.title}`} open={index === 0}>
           <summary>
             <span><BookOpenCheck size={17} /><strong>{group.title}</strong></span>
-            <small>{group.highlights.length} 划线 · {group.notes.length} 笔记 · {group.traces.length} 共读</small>
+            <small>{(group.notes.some(n=>comments.has("n-"+n.id))||group.highlights.some(h=>comments.has("h-"+h.id)))&&<b className="lm-chapter">小令留言 · </b>}{group.highlights.length} 划线 · {group.notes.length} 笔记 · {group.traces.length} 共读</small>
             <ChevronDown size={17} />
           </summary>
           <div className="chapter-note-list">
@@ -319,6 +320,7 @@ export default function ReadingNotebook({ books, bookId, onBookChange }: Props) 
                 <div className="note-entry-meta"><span className="note-kind highlight-kind">微信读书原有划线</span><time>{shortDate(item.createdAt)}</time></div>
                 <blockquote>{item.text}</blockquote>
                 <div className="note-entry-actions"><button type="button" className="note-design" onClick={() => setDisplayNote({ text: item.text, chapter: group.title, date: shortDate(item.createdAt) })}>展示样式</button><button type="button" className="call-aya" onClick={() => callAya({ chapterUid: item.chapterUid, chapterTitle: item.chapterTitle, highlightId: item.id, sourceText: item.text })}>🐷 叫小令</button></div>
+                <PageComment book={bookId||""} letter={comments.get("h-"+item.id)}/>
               </article>
             ))}
             {group.notes.map((item) => (
@@ -327,6 +329,7 @@ export default function ReadingNotebook({ books, bookId, onBookChange }: Props) 
                 {item.sourceText && <blockquote>{item.sourceText}</blockquote>}
                 <p>{item.content}</p>
                 <div className="note-entry-actions"><button type="button" className="note-design" onClick={() => setDisplayNote({ text: item.sourceText || item.content, thought: item.sourceText ? item.content : undefined, chapter: group.title, date: shortDate(item.createdAt) })}>展示样式</button><button type="button" className="call-aya" onClick={() => callAya({ chapterUid: item.chapterUid, chapterTitle: item.chapterTitle, noteId: item.id, sourceText: item.sourceText || undefined, sourceNote: item.content })}>🐷 叫小令</button></div>
+                <PageComment book={bookId||""} letter={comments.get("n-"+item.id)}/>
               </article>
             ))}
             {group.traces.map((trace) => (

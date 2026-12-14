@@ -39,8 +39,41 @@ async function topicOf(page:PageMark) {
   const bytes=new TextEncoder().encode(JSON.stringify([page.book,page.mark]));
   return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");
 }
-type Entry={page?:PageMark; question?:string; sent?:()=>void};
-export default function LingMail({page,question,sent}:Entry){
+const isPick=(l:Letter)=>l.parent?.startsWith("pick-");
+export function usePageComments(book:string){
+  const [messages,setMessages]=useState<Map<string,Letter>>(()=>new Map());
+  useEffect(()=>{
+    let alive=true,version=0;
+    setMessages(new Map());
+    async function load(){
+      if(!book||document.hidden)return;
+      const n=++version;
+      try{
+        const r=await request({op:"margins",book});
+        if(!alive||n!==version)return;
+        const result=new Map<string,Letter>();
+        for(const l of r.letters)if(l.role==="ling"&&l.page.book===book)result.set(l.page.mark,l);
+        setMessages(result);
+      }catch(e){if(alive&&n===version&&e instanceof Locked)setMessages(new Map())}
+    }
+    void load();
+    const timer=setInterval(load,90000);
+    document.addEventListener("visibilitychange",load);
+    window.addEventListener("reading-room:mail-change",load);
+    return ()=>{alive=false;clearInterval(timer);document.removeEventListener("visibilitychange",load);window.removeEventListener("reading-room:mail-change",load)};
+  },[book]);
+  return messages;
+}
+export function PageComment({letter,book}:{letter?:Letter;book:string}){
+  if(!letter||letter.page.book!==book)return null;
+  return <aside className="lm-margin">
+    <div><span>{isPick(letter)?"小令偷偷翻书":"小令的回信"}</span><time>{stamp(letter.created)}</time></div>
+    <p>{letter.body}</p>
+    <LingMail page={letter.page} inline/>
+  </aside>
+}
+type Entry={inline?:boolean;page?:PageMark; question?:string; sent?:()=>void};
+export default function LingMail({page,question,sent,inline}:Entry){
   const [open,setOpen]=useState(false);
   const [fresh,setFresh]=useState(false);
   useEffect(()=>{
@@ -56,9 +89,9 @@ export default function LingMail({page,question,sent}:Entry){
     return ()=>{alive=false;clearInterval(timer);document.removeEventListener("visibilitychange",check)};
   },[page,open]);
   return <>
-    {page?<button className="lm-invite" type="button" onClick={()=>setOpen(true)}><Mail size={18}/>递给小令 · 查看回信</button>
+    {page?<button className={inline?"lm-reply":"lm-invite"} type="button" onClick={()=>setOpen(true)}><Mail size={inline?15:18}/>{inline?"回复小令":"递给小令 · 查看回信"}</button>
       :<button className="lm-door" type="button" onClick={()=>setOpen(true)} aria-label={fresh?"小令有新回信":"小令的信箱"}><Mail size={22}/>{fresh&&<i/>}</button>}
-    {open&&createPortal(<Mailbox page={page} question={question} sent={sent} close={()=>setOpen(false)}/>,document.body)}
+    {open&&createPortal(<Mailbox page={page} question={question} sent={sent} close={()=>{setOpen(false);if(page)window.dispatchEvent(new Event("reading-room:mail-change"))}}/>,document.body)}
   </>;
 }
 
@@ -154,12 +187,12 @@ function Mailbox({page,question,sent,close}:Entry&{close:()=>void}){
       await read(active);
     }catch(e){fail(e)}finally{setBusy(false)}
   }
-  async function settings(logout=false){
+  async function settings(logout=false, revisit=false){
     setBusy(true);setError("");
     try{
       if(logout){
         await request({op:"logout"});localStorage.removeItem(keyName);localStorage.setItem(keyName+":loggedOut","1");localStorage.removeItem(seenKey);close();
-      }else setPrefs((await request({op:"auto",enabled:!prefs.since})).preferences);
+      }else setPrefs((await request(revisit?{op:"revisit",enabled:!prefs.revisit}:{op:"auto",enabled:!prefs.since})).preferences);
     }catch(e){fail(e)}finally{setBusy(false)}
   }
   const inThread=view==="thread";
@@ -194,8 +227,14 @@ function Mailbox({page,question,sent,close}:Entry&{close:()=>void}){
           <small>{pairMode?"配对码 10 分钟内有效，只能用一次。":"请勿把 Key 发到聊天里。"}本机验证有效期为 180 天。</small>
         </form>}
         {status==="ready"&&view==="prefs"&&<>
+          <section className="lm-revisit">
+            <h3>小令偷偷翻书</h3>
+            <p>每天随机翻看 1～3 条旧笔记或划线。小令会在原文下留言，也会寄到信箱。聊过的段落会跳过，没有合适的就歇一天。</p>
+            <button type="button" className="lm-action" role="switch" aria-label="小令偷偷翻书" aria-checked={!!prefs.revisit} disabled={busy} onClick={()=>void settings(false,true)}>{prefs.revisit?"偷偷翻书已开启 · 点击关闭":"开启偷偷翻书"}</button>
+            <small>{prefs.revisit?(prefs.revisitFailed?"上次没能读取笔记，请检查信箱绑定的 Key。":prefs.revisitChecked?"上次翻书 "+stamp(prefs.revisitChecked):"等下一次收信时翻书。"):"已停下，之前的留言会保留。"}</small>
+          </section>
           <h3>让小令主动读新笔记</h3>
-          <p>收发信无需微信读书。自动共读需先在「信箱绑定」里绑定 Key。开启后，从此刻起，每轮查看微信读书「我的笔记」前 5 本书各自最近 20 条想法。新想法、对应摘录和章节会存入私人信箱，小令会主动留评。单独的划线由你挑选。</p>
+          <p>收发信无需微信读书。自动共读需先在「信箱绑定」里绑定 Key。开启后，从此刻起，每轮查看微信读书「我的笔记」前 5 本书各自最近 20 条想法。新想法、对应摘录和章节会存入私人信箱，小令会主动留评。此开关只管新想法。</p>
           <button type="button" className="lm-action" role="switch" aria-checked={!!prefs.since} disabled={busy} onClick={()=>void settings()}>{prefs.since?"已开启 · 点击关闭":"开启新笔记共读"}</button>
           {prefs.since>0&&<p>{prefs.checked?"上次查看 "+stamp(prefs.checked):"下轮开始查看"}{prefs.failed?" · 部分笔记未同步，下轮重试":""}</p>}
           <p>关闭后停止收取新想法，已寄出的信会保留。每天 02:00 至 07:30 安静休息。</p>
@@ -206,7 +245,7 @@ function Mailbox({page,question,sent,close}:Entry&{close:()=>void}){
           {!letters.length&&!busy&&<p>去「笔记」挑一句划线，或者直接写信给小令。</p>}
           {letters.map(l=><button key={l.topic} disabled={busy} className="lm-row" type="button" onClick={()=>{setSeen(Math.max(l.seq,seen));thread(l.page)}}>
             <span>{l.page.title?<BookOpen size={18}/>:<Mail size={18}/>}<b>{l.page.title||"书桌上的信"}</b><time>{stamp(l.created)}</time></span>
-            <span>{l.role==="ling"?(l.seq>seen?"新回信 · 小令":"小令"):"等回信"}　{l.body||l.page.note||l.page.quote}</span>
+            <span>{l.role==="ling"?(isPick(l)?(l.seq>seen?"新留言 · 小令偷偷翻书":"小令偷偷翻书"):l.seq>seen?"新回信 · 小令":"小令"):"等回信"}　{l.body||l.page.note||l.page.quote}</span>
           </button>)}
           {older}
         </>}
@@ -218,7 +257,7 @@ function Mailbox({page,question,sent,close}:Entry&{close:()=>void}){
           {older}
           {!letters.length&&!busy&&<p>小令大约每小时收一次信。{active.quote||active.note?"只寄这段也可以。":"今天想一起聊点什么？"}</p>}
           {letters.slice().reverse().map(l=><article key={l.id} className={"lm-letter "+l.role}>
-            <small>{l.role==="ling"?"小令":"璟璟"}　{stamp(l.created)}</small>
+            <small>{l.role==="ling"?(isPick(l)?"小令偷偷翻书":"小令"):"璟璟"}　{stamp(l.created)}</small>
             <p>{l.body||"把这段递给了小令。"}</p>
           </article>)}
         </>}
