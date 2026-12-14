@@ -392,23 +392,23 @@ export default function PetWidget({ bookId, progress = 0, hasError = false, init
 
   if (collapsed) {
     return (
-      <button className={styles.collapsed} type="button" onClick={() => { setCollapsed(false); window.localStorage.setItem("reading-room:v1:pet-collapsed", "false"); playTemporary("waving"); }} aria-label="展开阿砚">
+      <button className={styles.collapsed} type="button" onClick={() => { setCollapsed(false); window.localStorage.setItem("reading-room:v1:pet-collapsed", "false"); playTemporary("waving"); }} aria-label="展开小令">
         <span aria-hidden="true" />
       </button>
     );
   }
 
   return (
-    <aside className={styles.widget} style={widgetStyle} aria-label={`砚猪：${config.label}`} data-pet-animation={visibleAnimation} data-pet-anchor={anchor}>
+    <aside className={styles.widget} style={widgetStyle} aria-label={`琰猪：${config.label}`} data-pet-animation={visibleAnimation} data-pet-anchor={anchor}>
       {updateAvailable && (
         <div className={styles.updateBubble} role="status">
           <button className={styles.dismissUpdate} type="button" onClick={() => setUpdateAvailable(false)} aria-label="暂不更新">×</button>
-          <strong>🐷 阿砚发现小屋装修好了！</strong>
+          <strong>🐷 小令发现小屋装修好了！</strong>
           <button type="button" onClick={() => window.dispatchEvent(new Event("reading-room:apply-update"))}>立即更新</button>
         </div>
       )}
       {!updateAvailable && speech && (
-        <button key={speech.id} className={styles.speechBubble} type="button" onClick={() => { setSpeech(null); playTemporary("waving", 2200); }} aria-label="阿砚说的话，点击回应">
+        <button key={speech.id} className={styles.speechBubble} type="button" onClick={() => { setSpeech(null); playTemporary("waving", 2200); }} aria-label="小令说的话，点击回应">
           {speech.text}
         </button>
       )}
@@ -417,8 +417,8 @@ export default function PetWidget({ bookId, progress = 0, hasError = false, init
         setSpeechEnabled(next);
         setSpeech(null);
         window.localStorage.setItem("reading-room:v1:pet-speech", String(next));
-      }} aria-label={`阿砚主动搭话：${speechEnabled ? "开" : "关"}`} title={`阿砚主动搭话：${speechEnabled ? "开" : "关"}`}>{speechEnabled ? "💬" : "…"}</button>
-      <button className={`${styles.collapseControl} ${controlsVisible ? styles.controlVisible : ""}`} type="button" onClick={() => { setCollapsed(true); window.localStorage.setItem("reading-room:v1:pet-collapsed", "true"); }} aria-label="收起阿砚">−</button>
+      }} aria-label={`小令主动搭话：${speechEnabled ? "开" : "关"}`} title={`小令主动搭话：${speechEnabled ? "开" : "关"}`}>{speechEnabled ? "💬" : "…"}</button>
+      <button className={`${styles.collapseControl} ${controlsVisible ? styles.controlVisible : ""}`} type="button" onClick={() => { setCollapsed(true); window.localStorage.setItem("reading-room:v1:pet-collapsed", "true"); }} aria-label="收起小令">−</button>
       <button className={styles.petButton} type="button" onPointerDown={(event) => {
         dragStart.current = { x: event.clientX, y: event.clientY, offsetX: dragOffset.x, offsetY: dragOffset.y };
         didDrag.current = false;
@@ -452,7 +452,7 @@ export default function PetWidget({ bookId, progress = 0, hasError = false, init
       }} onClick={() => {
         if (!longPressTriggered.current) interact();
         longPressTriggered.current = false;
-      }} aria-label="和阿砚打招呼，长按打开控制">
+      }} aria-label="和小令打招呼，长按打开控制">
           <img className={styles.sprite} style={spriteStyle} src={spriteSrc} alt="" draggable={false} aria-hidden="true" />
       </button>
     </aside>

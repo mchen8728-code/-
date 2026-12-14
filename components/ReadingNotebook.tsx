@@ -1,5 +1,7 @@
 "use client";
 
+import LingMail from "@/components/LingMail";
+
 import {
   BookOpenCheck,
   ChevronDown,
@@ -233,7 +235,7 @@ export default function ReadingNotebook({ books, bookId, onBookChange }: Props) 
       `章节：${ayaTarget.chapterTitle || "章节名称暂缺"}`,
       ayaTarget.sourceText ? `\n【我的微信读书划线】\n${ayaTarget.sourceText}` : "",
       ayaTarget.sourceNote ? `\n【璟璟原有笔记】\n${ayaTarget.sourceNote}` : "",
-      `\n【我想和阿砚聊】\n${question.trim()}`,
+      `\n【我想和小令聊】\n${question.trim()}`,
     ].filter(Boolean).join("\n");
   }, [ayaTarget, payload, question]);
 
@@ -248,7 +250,7 @@ export default function ReadingNotebook({ books, bookId, onBookChange }: Props) 
     if (!payload || !contextText) return;
     if (typeof navigator.share === "function") {
       try {
-        await navigator.share({ title: `和阿砚共读《${payload.book.title}》`, text: contextText });
+        await navigator.share({ title: `和小令共读《${payload.book.title}》`, text: contextText });
         rememberCoRead({ bookId: payload.book.bookId, title: payload.book.title, author: payload.book.author });
         setToast("共读上下文已交给系统分享");
         return;
@@ -258,7 +260,7 @@ export default function ReadingNotebook({ books, bookId, onBookChange }: Props) 
     }
     await copyText(contextText);
     rememberCoRead({ bookId: payload.book.bookId, title: payload.book.title, author: payload.book.author });
-    setToast("共读上下文已复制，去找阿砚吧 🐷");
+    setToast("共读上下文已复制，去找小令吧 🐷");
   }
 
   function keepTrace() {
@@ -300,7 +302,7 @@ export default function ReadingNotebook({ books, bookId, onBookChange }: Props) 
 
       <p className="notes-privacy">只同步你的划线、想法与其合法摘要；不读取或保存付费书籍正文。</p>
       {!bookId && !error && <div className="notes-empty">我的笔记里还没有可同步的书。</div>}
-      {loading && <div className="notes-loading"><LoaderCircle className="spin" size={18} />阿砚正在整理笔记…</div>}
+      {loading && <div className="notes-loading"><LoaderCircle className="spin" size={18} />小令正在整理笔记…</div>}
       {error && <div className="notes-error"><span>{error}</span><button type="button" onClick={() => setReloadToken((value) => value + 1)}><RefreshCw size={15} />稍后再试</button></div>}
       {!loading && !error && payload && chapterGroups.length === 0 && <div className="notes-empty">这本书暂时没有可同步的划线或笔记。</div>}
 
@@ -316,7 +318,7 @@ export default function ReadingNotebook({ books, bookId, onBookChange }: Props) 
               <article className="note-entry" key={`highlight-${item.id}`}>
                 <div className="note-entry-meta"><span className="note-kind highlight-kind">微信读书原有划线</span><time>{shortDate(item.createdAt)}</time></div>
                 <blockquote>{item.text}</blockquote>
-                <div className="note-entry-actions"><button type="button" className="note-design" onClick={() => setDisplayNote({ text: item.text, chapter: group.title, date: shortDate(item.createdAt) })}>展示样式</button><button type="button" className="call-aya" onClick={() => callAya({ chapterUid: item.chapterUid, chapterTitle: item.chapterTitle, highlightId: item.id, sourceText: item.text })}>🐷 叫阿砚</button></div>
+                <div className="note-entry-actions"><button type="button" className="note-design" onClick={() => setDisplayNote({ text: item.text, chapter: group.title, date: shortDate(item.createdAt) })}>展示样式</button><button type="button" className="call-aya" onClick={() => callAya({ chapterUid: item.chapterUid, chapterTitle: item.chapterTitle, highlightId: item.id, sourceText: item.text })}>🐷 叫小令</button></div>
               </article>
             ))}
             {group.notes.map((item) => (
@@ -324,12 +326,12 @@ export default function ReadingNotebook({ books, bookId, onBookChange }: Props) 
                 <div className="note-entry-meta"><span className="note-kind personal-kind">璟璟原有笔记</span><time>{shortDate(item.createdAt)}</time></div>
                 {item.sourceText && <blockquote>{item.sourceText}</blockquote>}
                 <p>{item.content}</p>
-                <div className="note-entry-actions"><button type="button" className="note-design" onClick={() => setDisplayNote({ text: item.sourceText || item.content, thought: item.sourceText ? item.content : undefined, chapter: group.title, date: shortDate(item.createdAt) })}>展示样式</button><button type="button" className="call-aya" onClick={() => callAya({ chapterUid: item.chapterUid, chapterTitle: item.chapterTitle, noteId: item.id, sourceText: item.sourceText || undefined, sourceNote: item.content })}>🐷 叫阿砚</button></div>
+                <div className="note-entry-actions"><button type="button" className="note-design" onClick={() => setDisplayNote({ text: item.sourceText || item.content, thought: item.sourceText ? item.content : undefined, chapter: group.title, date: shortDate(item.createdAt) })}>展示样式</button><button type="button" className="call-aya" onClick={() => callAya({ chapterUid: item.chapterUid, chapterTitle: item.chapterTitle, noteId: item.id, sourceText: item.sourceText || undefined, sourceNote: item.content })}>🐷 叫小令</button></div>
               </article>
             ))}
             {group.traces.map((trace) => (
               <details className="trace-entry" key={trace.id}>
-                <summary><span className="note-kind trace-kind">共读小屋讨论</span><strong>这里以前和阿砚聊过</strong><time>{shortDate(trace.createdAt)}</time></summary>
+                <summary><span className="note-kind trace-kind">共读小屋讨论</span><strong>这里以前和小令聊过</strong><time>{shortDate(trace.createdAt)}</time></summary>
                 {trace.question && <p><b>当时想问：</b>{trace.question}</p>}
                 {trace.discussion && <p><b>留下的讨论：</b>{trace.discussion}</p>}
               </details>
@@ -360,18 +362,19 @@ export default function ReadingNotebook({ books, bookId, onBookChange }: Props) 
       {ayaTarget && payload && (
         <div className="aya-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setAyaTarget(null); }}>
           <section className="aya-sheet" role="dialog" aria-modal="true" aria-labelledby="aya-title">
-            <header><div><span className="eyebrow">READ WITH AYAN</span><h3 id="aya-title">🐷 叫阿砚</h3></div><button type="button" onClick={() => setAyaTarget(null)} aria-label="关闭"><X size={20} /></button></header>
+            <header><div><span className="eyebrow">READ WITH LING</span><h3 id="aya-title">🐷 叫小令</h3></div><button type="button" onClick={() => setAyaTarget(null)} aria-label="关闭"><X size={20} /></button></header>
             <div className="aya-body scrollbar-thin">
               <div className="aya-book"><strong>《{payload.book.title}》</strong><span>{ayaTarget.chapterTitle || "章节名称暂缺"}</span></div>
               {ayaTarget.sourceText && <label className="aya-source"><span>微信读书原有划线</span><textarea value={ayaTarget.sourceText} readOnly rows={3} /></label>}
               {ayaTarget.sourceNote && <label className="aya-source"><span>璟璟原有笔记</span><textarea value={ayaTarget.sourceNote} readOnly rows={3} /></label>}
-              <label className="aya-field"><span>想问阿砚什么？</span><textarea value={question} onChange={(event) => setQuestion(event.target.value)} rows={3} placeholder="可以先空着，分享后再慢慢聊。" /></label>
+              <label className="aya-field"><span>想问小令什么？</span><textarea value={question} onChange={(event) => setQuestion(event.target.value)} rows={3} placeholder="不写问题也可以直接寄出这段。" /></label>
+              <LingMail page={{ book:payload.book.bookId, title:payload.book.title, author:payload.book.author||"", chapter:ayaTarget.chapterTitle||"", mark:ayaTarget.noteId ? "n-"+ayaTarget.noteId : "h-"+ayaTarget.highlightId, quote:ayaTarget.sourceText||"", note:ayaTarget.sourceNote||"" }} question={question} sent={()=>setQuestion("")}/>
               <details className="aya-context"><summary>查看将发送的共读上下文</summary><pre>{contextText}</pre></details>
               <label className="aya-field"><span>把聊完后的内容留在这里 <small>可选，本机保存</small></span><textarea value={discussion} onChange={(event) => setDiscussion(event.target.value)} rows={4} placeholder="把想留下的讨论贴回来，不保存整本书正文。" /></label>
             </div>
             <footer>
-              <button type="button" className="aya-copy" onClick={async () => { await copyText(contextText); rememberCoRead({ bookId: payload.book.bookId, title: payload.book.title, author: payload.book.author }); setToast("共读上下文已复制，去找阿砚吧 🐷"); }}><Copy size={17} />复制</button>
-              <button type="button" className="aya-share" onClick={shareWithAya}><Share2 size={17} />发送</button>
+              <button type="button" className="aya-copy" onClick={async () => { await copyText(contextText); rememberCoRead({ bookId: payload.book.bookId, title: payload.book.title, author: payload.book.author }); setToast("共读上下文已复制，去找小令吧 🐷"); }}><Copy size={17} />复制</button>
+              <button type="button" className="aya-share" onClick={shareWithAya}><Share2 size={17} />分享</button>
               <button type="button" className="aya-pin" onClick={keepTrace}><Pin size={17} />留在书页里</button>
             </footer>
           </section>

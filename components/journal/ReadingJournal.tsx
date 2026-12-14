@@ -180,8 +180,8 @@ function Timeline({ memory, bookMap, onSelectBook, onOpenNotes }: { memory: Read
             {group.highlights > 0 && <button onClick={() => onOpenNotes(group.bookId)}>留下 {group.highlights} 条划线</button>}
             {group.notes > 0 && <button onClick={() => onOpenNotes(group.bookId)}>写了 {group.notes} 条笔记</button>}
             {group.finished && <p>把这本书读完了</p>}
-            {group.traces.slice(0, 2).map((text, index) => <p className="timeline-chat" key={index}>🐷 和阿砚聊了：<q>{text}</q></p>)}
-            {group.coReads > group.traces.length && <p>🐷 和阿砚共读了 {group.coReads - group.traces.length} 次</p>}
+            {group.traces.slice(0, 2).map((text, index) => <p className="timeline-chat" key={index}>🐷 和小令聊了：<q>{text}</q></p>)}
+            {group.coReads > group.traces.length && <p>🐷 和小令共读了 {group.coReads - group.traces.length} 次</p>}
             {group.aftertaste && <p>写下了书后余味</p>}
             {group.bookplates > 0 && <p>生成了 {group.bookplates} 张藏书票</p>}
           </div>
@@ -198,7 +198,7 @@ export function getOldItems(memory: ReadingMemory): OldItem[] {
   return [
     ...memory.highlights.map((item) => ({ id: `h:${item.bookId}:${item.id}`, bookId: item.bookId, bookTitle: item.bookTitle, text: item.text, date: item.createdAt, kind: "以前的划线" })),
     ...memory.notes.map((item) => ({ id: `n:${item.bookId}:${item.id}`, bookId: item.bookId, bookTitle: item.bookTitle, text: item.content, date: item.createdAt, kind: "以前的笔记" })),
-    ...memory.traces.map((item) => ({ id: `t:${item.id}`, bookId: item.bookId, bookTitle: item.bookTitle, text: item.discussion || item.question, date: item.createdAt, kind: "和阿砚聊过" })),
+    ...memory.traces.map((item) => ({ id: `t:${item.id}`, bookId: item.bookId, bookTitle: item.bookTitle, text: item.discussion || item.question, date: item.createdAt, kind: "和小令聊过" })),
     ...Object.values(memory.aftertastes).map((item) => ({ id: `a:${item.bookId}`, bookId: item.bookId, bookTitle: memory.books[item.bookId]?.title || "未命名", text: item.freeText || item.answers.oneLine || Object.values(item.answers).find(Boolean) || "", date: item.updatedAt, kind: "书后余味" })),
   ].filter((item) => item.text).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
 }
@@ -258,7 +258,7 @@ function AftertasteAndBookplate({ memory, book, shelfBook }: { memory: ReadingMe
     <section className="bookplate-maker">
       <div className="bookplate-heading"><div><span className="eyebrow">EX LIBRIS</span><h4>这次阅读的藏书票</h4></div><small>网页卡片 · 图片导出接口已预留</small></div>
       <div className="theme-picks">
-        {([['classic','古典藏书票'],['minimal','极简书卡'],['cottage','阿砚小屋']] as const).map(([id, label]) => <button type="button" className={theme === id ? "is-active" : ""} onClick={() => setTheme(id)} key={id}>{label}</button>)}
+        {([['classic','古典藏书票'],['minimal','极简书卡'],['cottage','小令小屋']] as const).map(([id, label]) => <button type="button" className={theme === id ? "is-active" : ""} onClick={() => setTheme(id)} key={id}>{label}</button>)}
       </div>
       <BookplateCard book={book} theme={theme} quote={quote} memory={memory} />
       <button type="button" className="make-bookplate" onClick={makePlate}><TicketCheck size={16} />生成并收藏这张藏书票</button>
@@ -293,7 +293,7 @@ function Relations({ memory, books, editing, setEditing, onSelectBook }: { memor
   const blank = (): BookRelation => ({ id: crypto.randomUUID(), fromBookId: books[0]?.bookId || "", toBookId: books[1]?.bookId || books[0]?.bookId || "", relation: "让我想到", note: "", createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
   return <div className="relations">
     <div className="relations-heading"><div><span className="eyebrow">READING MAP</span><h4>我的阅读地图</h4></div><button type="button" onClick={() => setEditing(blank())}><Plus size={15} />建立联系</button></div>
-    {!memory.relations.length && <p className="journal-empty">关系只由你亲手建立。阿砚不会擅自声称两本书存在影响关系。</p>}
+    {!memory.relations.length && <p className="journal-empty">关系只由你亲手建立。小令不会擅自声称两本书存在影响关系。</p>}
     <div className="relation-list">
       {memory.relations.map((item) => {
         const from = books.find((book) => book.bookId === item.fromBookId); const to = books.find((book) => book.bookId === item.toBookId);
@@ -348,7 +348,7 @@ function YearScroll({ memory, bookMap, onSelectBook }: { memory: ReadingMemory; 
     {!hasData && <p className="journal-empty">这一年的真实记录还没有积累起来。长卷会随着平时阅读自然展开。</p>}
     {Boolean(hasData) && <>
       <section className="year-opening"><strong>{bookIds.size}</strong><span>本读过的书</span><strong>{finishedIds.size}</strong><span>本读完</span><strong>{memory.activeDays.filter((day) => day.startsWith(prefix)).length}</strong><span>个阅读日</span></section>
-      <p className="year-summary">留下 {highlights.length} 条划线、{notes.length} 条笔记，和阿砚共读 {coReads.length || traces.length || memory.coReadDates.filter((date) => date.startsWith(prefix)).length} 次。</p>
+      <p className="year-summary">留下 {highlights.length} 条划线、{notes.length} 条笔记，和小令共读 {coReads.length || traces.length || memory.coReadDates.filter((date) => date.startsWith(prefix)).length} 次。</p>
       {(topAuthor || topNoteBookId || topRevisitBookId) && <section className="year-favorites">{topAuthor && <p>这一年最常读到的作者：<strong>{topAuthor}</strong></p>}{topNoteBookId && <button onClick={() => onSelectBook(topNoteBookId)}>最常留下笔记：《{bookMap.get(topNoteBookId)?.title}》</button>}{topRevisitBookId && <button onClick={() => onSelectBook(topRevisitBookId)}>最常回看：《{bookMap.get(topRevisitBookId)?.title}》</button>}</section>}
       <section className="year-books"><h5>这一年的书</h5><div>{[...bookIds].map((id) => <button key={id} onClick={() => onSelectBook(id)}>《{bookMap.get(id)?.title || "未命名"}》</button>)}</div></section>
       <div className="seasons">

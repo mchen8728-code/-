@@ -95,7 +95,7 @@ export default function RecentReading({ onSelectBook, onOpenNotes, onTalk }: Pro
                 <button type="button" onClick={() => onSelectBook(book.bookId)}>继续阅读 <ChevronRight size={14} /></button>
               )}
               <button type="button" onClick={() => onOpenNotes(book.bookId)}><NotebookPen size={14} />我的笔记</button>
-              <button type="button" onClick={() => onTalk(book.bookId)}><MessageCircleHeart size={14} />和阿砚聊</button>
+              <button type="button" onClick={() => onTalk(book.bookId)}><MessageCircleHeart size={14} />和小令聊</button>
             </div>
           </article>
         ))}

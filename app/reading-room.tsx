@@ -172,8 +172,8 @@ export default function ReadingRoom({ section = "all" }: { section?: "all" | "li
 
   const talkAboutBook = useCallback((bookId: string) => {
     chooseBookById(bookId);
-    window.setTimeout(() => window.dispatchEvent(new Event("reading-room:open-share")), 50);
-  }, [chooseBookById]);
+    openNotes(bookId);
+  }, [chooseBookById, openNotes]);
 
   return (
     <main className={`reading-shell reading-view-${section}`}>
@@ -271,7 +271,7 @@ export default function ReadingRoom({ section = "all" }: { section?: "all" | "li
             <span className="eyebrow">共读页</span>
             <h3>把你停下来的那一句，交给这里。</h3>
             <p>
-              阅读不必急着得出结论。连接右侧 MCP 后，ChatGPT 可以按需读取你在微信读书里的当前章节、进度、划线和批注，再陪你讨论。
+              在下面选一条划线或笔记，点「叫小令」寄给我。回信会夹在原来的书页里，也能从首页的信封找到。
             </p>
             <div className="prompt-grid">
               {prompts.map((prompt) => (
