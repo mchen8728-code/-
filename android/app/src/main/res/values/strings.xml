@@ -4,4 +4,5 @@
     <string name="title_activity_main">璟璟的共读小屋</string>
     <string name="package_name">com.jingjing.readingroom</string>
     <string name="custom_url_scheme">com.jingjing.readingroom</string>
+    <string name="update_shortcut">检查更新</string>
 </resources>

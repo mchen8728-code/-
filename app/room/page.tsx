@@ -8,7 +8,7 @@ import PetWidget, { type PetAnchor } from "@/components/PetWidget";
 import PwaInstallButton from "@/components/PwaInstallButton";
 import { getOldItems, pickOldItem, type OldItem } from "@/components/journal/ReadingJournal";
 import { readReadingMemory } from "@/lib/local-reading";
-import { appFetch } from "@/lib/platform";
+import { appFetch, isNativeApp } from "@/lib/platform";
 
 const anchors: Array<{ id: PetAnchor; label: string; icon: typeof Library }> = [
   { id: "bookshelf", label: "书架", icon: Library },
@@ -121,7 +121,7 @@ export default function RoomPage() {
         <button className="room-menu" type="button" onClick={() => setMenuOpen(true)} aria-label="打开全部功能">☰</button>
       </header>
 
-      {menuOpen && <div className="room-menu-backdrop" role="presentation" onClick={() => setMenuOpen(false)}><aside className="room-menu-panel" role="dialog" aria-modal="true" aria-label="全部功能" onClick={(event) => event.stopPropagation()}><header><strong>小屋目录</strong><button type="button" onClick={() => setMenuOpen(false)} aria-label="关闭">×</button></header><nav><section className="room-menu-group"><h2>阅读</h2><div><a href="/library">书架</a><a href="/reading">最近在读</a><a href="/notes">笔记</a><a href="/reading">共读</a></div></section><section className="room-menu-group"><h2>留下的东西</h2><div><a href="/timeline">时间轴</a><a href="/aftertaste">书后余味</a><a href="/bookplates">藏书票</a><a href="/relations">关系卡</a></div></section><section className="room-menu-group"><h2>其他</h2><div><a href="/year">年度阅读长卷</a><a href="/old-notes">翻旧笔记</a></div></section></nav></aside></div>}
+      {menuOpen && <div className="room-menu-backdrop" role="presentation" onClick={() => setMenuOpen(false)}><aside className="room-menu-panel" role="dialog" aria-modal="true" aria-label="全部功能" onClick={(event) => event.stopPropagation()}><header><strong>小屋目录</strong><button type="button" onClick={() => setMenuOpen(false)} aria-label="关闭">×</button></header><nav><section className="room-menu-group"><h2>阅读</h2><div><a href="/library">书架</a><a href="/reading">最近在读</a><a href="/notes">笔记</a><a href="/reading">共读</a></div></section><section className="room-menu-group"><h2>留下的东西</h2><div><a href="/timeline">时间轴</a><a href="/aftertaste">书后余味</a><a href="/bookplates">藏书票</a><a href="/relations">关系卡</a></div></section><section className="room-menu-group"><h2>其他</h2><div><a href="/year">年度阅读长卷</a><a href="/old-notes">翻旧笔记</a></div></section></nav>{isNativeApp() && <button className="check-room-update" type="button" onClick={()=>{setMenuOpen(false);window.dispatchEvent(new Event("reading-room:check-update"))}}><RefreshCw size={16}/>检查更新</button>}</aside></div>}
 
       <section className={`room-stage ${showHotspotLabels ? "room-labels-visible" : ""}`} aria-label="璟璟的阅读小屋" onClick={() => { setShowHotspotLabels(true); window.dispatchEvent(new Event("reading-room:pet-dismiss-speech")); }}>
         <div className="room-layer room-wall" aria-hidden="true"><div className="wall-frame"><span>今天也在读</span><strong>慢一点，读进去。</strong></div><div className="wall-pictures"><i /><i /><i /></div></div>

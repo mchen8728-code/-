@@ -1,30 +1,12 @@
-.native-update-prompt {
-  position: fixed;
-  z-index: 120;
-  left: 16px;
-  right: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  padding: 14px;
-  border: 1px solid #b9c9bd;
-  border-radius: 16px;
-  background: #f6faf4;
-  box-shadow: 0 8px 30px #183b3126;
-  color: #23453d;
-  font-size: 16px;
-}
-.native-update-prompt span { flex: 1 1 100%; font-weight: 700; }
-.native-update-prompt button {
-  min-height: 40px;
-  padding: 8px 14px;
-  border: 1px solid #56786d;
-  border-radius: 10px;
-  background: #dcebe1;
-  color: #23453d;
-  font: inherit;
-  cursor: pointer;
-}
-.native-update-prompt button:last-child { background: transparent; border-color: transparent; }
+.room-update { position:fixed; inset:0; margin:auto; width:min(390px,calc(100vw - 32px)); max-height:85dvh; padding:21px; border:1px solid #ded8c8; border-radius:21px; background:#fffbf2; color:#324d43; box-shadow:0 20px 60px #17292142; font-size:1rem; }
+.room-update::backdrop { background:#1c2c2669; }
+.room-update header,.room-update footer { display:flex; align-items:center; gap:10px; }
+.room-update h2 { flex:1; font:600 1.25rem/1.5 "Songti SC",serif; margin:0; }
+.room-update p { margin:12px 0; line-height:1.7; color:#56584c; }
+.room-update footer { margin-top:20px; justify-content:flex-end; }
+.room-update button,.room-menu-panel .check-room-update { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid #d6d7c7; border-radius:14px; background:transparent; color:inherit; min-height:44px; padding:8px 15px; font:inherit; }
+.room-update header button { width:38px; padding:0; border:0; }
+.room-update .primary { background:#285448; color:white; border-color:#285448; }
+.room-update .skip { display:block; margin:6px auto -8px; color:#776d5a; font-size:.875rem; border:none; }
+.room-update progress { width:100%; margin-top:18px; height:9px; accent-color:#326857; }
+.room-menu-panel .check-room-update { font-size:.91rem; color:#31574a; background:#edf1e7; border-radius:12px; width:100%; margin-top:14px; }
