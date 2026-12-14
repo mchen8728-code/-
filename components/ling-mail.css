@@ -36,3 +36,11 @@
 .lm-notice{padding:8px 18px;font-size:.875rem}
 @media(max-width:540px){.lm{width:100%;margin:auto 0 0;border-radius:21px 21px 0 0}.lm-paper{max-height:90dvh}.lm header{padding:12px 14px}.lm h2{font-size:1.19rem}.lm-content{padding:14px 16px}.lm footer{padding-inline:12px}}
 
+.lm .lm-binding{display:flex;align-items:center;gap:7px;flex:none;padding:10px 18px;min-height:46px;background:#e3eddf;color:#275242;border-bottom:1px solid #ccdbc8;text-decoration:none;font-size:1rem}
+.lm-binding span{margin-left:auto;color:#436453;font-size:.84rem}
+.lm-binding:active{background:#d6e5d2}
+.lm-method{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#ebece3;border-radius:14px}
+.lm .lm-method button{font-size:.92rem;border-radius:11px}
+.lm .lm-method button[aria-pressed=true]{background:#fffef9;box-shadow:0 1px 4px #2748381a;font-weight:600}
+.lm form p{font-size:.94rem;margin:4px 0}
+.lm .lm-notice{max-height:22dvh;overflow:auto}

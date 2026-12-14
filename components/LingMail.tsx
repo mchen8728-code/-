@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Mail, MailOpen, RefreshCw, Send, X, BookOpen, PenLine, Settings2, ChevronLeft } from "lucide-react";
+import { Mail, KeyRound, ArrowUpRight, RefreshCw, Send, X, BookOpen, PenLine, Settings2, ChevronLeft } from "lucide-react";
 import { apiFetch } from "@/lib/platform";
 import { deviceProof, type PageMark, type Letter, type Prefs } from "@/lib/ling-proof";
 import { rememberCoRead } from "@/lib/local-reading";
@@ -24,8 +24,14 @@ async function request(payload:object, device=localStorage.getItem(keyName)){
 }
 async function unlock(key:string){
   const device=crypto.randomUUID().replaceAll("-","")+crypto.randomUUID().replaceAll("-","");
-  const stamp=Date.now();
-  await request({op:"connect",proof:key?await deviceProof(key,device,stamp):"",stamp},device);
+  if(/^ling-/i.test(key)){
+    const code=key.replace(/[\s\u200b-\u200d\ufeff]/g,"").toLowerCase();
+    if(!/^ling-[a-f0-9]{32}$/.test(code))throw Error("配对码不完整，请用绑定页的复制按钮重新复制。");
+    await request({op:"pair",proof:await deviceProof(code,device,0)},device);
+  }else{
+    const stamp=Date.now();
+    await request({op:"connect",proof:key?await deviceProof(key,device,stamp):"",stamp},device);
+  }
   localStorage.setItem(keyName,device);localStorage.removeItem(keyName+":loggedOut");
 }
 async function topicOf(page:PageMark) {
@@ -72,6 +78,7 @@ function Mailbox({page,question,sent,close}:Entry&{close:()=>void}){
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
   const [key,setKey]=useState("");
+  const [pairMode,setPairMode]=useState(true);
   const [seen,setSeen]=useState(()=>Number(localStorage.getItem(seenKey)));
   function fail(e:unknown){
     if(e instanceof Locked){setStatus("locked");setLetters([]);setError("");return}
@@ -97,7 +104,10 @@ function Mailbox({page,question,sent,close}:Entry&{close:()=>void}){
     try{
       await unlock(secret.trim());setKey("");
       await read(view==="thread"?active:undefined);
-    }catch(e){fail(e);if(e instanceof Locked&&secret)setError("没有验证通过，请核对小屋绑定的微信读书 Key 和设备时间")}
+    }catch(e){
+      fail(e);setStatus("locked");
+      if(e instanceof Locked&&secret)setError(/^ling-/i.test(secret)?"配对码无效或已使用，请重新生成。":"请核对信箱绑定的微信读书 Key。")
+    }
     finally{setBusy(false)}
   }
   useEffect(()=>{
@@ -165,19 +175,27 @@ function Mailbox({page,question,sent,close}:Entry&{close:()=>void}){
         {view==="box"&&status==="ready"&&<button type="button" aria-label="共读设置" disabled={busy} onClick={()=>setView("prefs")}><Settings2 size={20}/></button>}
         <button type="button" aria-label="关闭信箱" onClick={close}><X size={21}/></button>
       </header>
+      <a className="lm-binding" href="https://jingjing-weread-room.mchen8728.chatgpt.site/mailbox" target="_blank" rel="noopener noreferrer">
+        <KeyRound size={17}/><strong>信箱绑定</strong><span>获取配对码 · 管理 Key</span><ArrowUpRight size={17}/>
+      </a>
       <div className="lm-content" ref={list}>
         {status==="loading"&&<p>正在收信…</p>}
         {status==="failed"&&<button className="lm-text" type="button" onClick={()=>void read(inThread?active:undefined)}>重新收信</button>}
-        {status==="locked"&&<form onSubmit={e=>{e.preventDefault();void connect(key)}}>
-          <MailOpen size={35}/><h3>第一次在这里收信</h3>
-          <p>用小屋原来绑定的微信读书 API Key 验证这台设备。只在本机计算验证签名，信箱不保存原始 Key。</p>
-          <input type="password" value={key} autoComplete="off" aria-label="微信读书 API Key" placeholder="粘贴微信读书 API Key" onChange={e=>setKey(e.target.value)}/>
-          <button type="submit" className="lm-action" disabled={busy||!key.trim()}>打开私人信箱</button>
-          <small>验证有效期为 180 天。请勿把 Key 发到聊天里。</small>
+        {(status==="locked"||status==="failed")&&<form onSubmit={e=>{e.preventDefault();void connect(key)}}>
+          <div className="lm-method" role="group" aria-label="验证方式">
+            {[true,false].map(pair=><button key={String(pair)} type="button" disabled={busy} aria-pressed={pairMode===pair}
+              onClick={()=>{setPairMode(pair);setKey("");setError("")}}>{pair?"一次性配对码":"微信读书 Key"}</button>)}
+          </div>
+          <p>{pairMode?"无需接入微信读书。点上方「信箱绑定」，登录后生成配对码，再回到这里粘贴。":"使用已在「信箱绑定」里验证的微信读书 API Key。只想收发信可以用配对码。"}</p>
+          <input type="password" value={key} autoComplete="off" autoCapitalize="none" spellCheck={false}
+            aria-label={pairMode?"一次性配对码":"微信读书 API Key"} placeholder={pairMode?"粘贴 ling- 开头的配对码":"粘贴已绑定的微信读书 Key"}
+            onChange={e=>{const value=e.target.value;setKey(value);setError("");if(/^ling-/i.test(value.trim()))setPairMode(true);else if(/^(Bearer +)?wrk-/i.test(value.trim()))setPairMode(false)}}/>
+          <button type="submit" className="lm-action" disabled={busy||!key.trim()}>{busy?"正在验证…":"打开私人信箱"}</button>
+          <small>{pairMode?"配对码 10 分钟内有效，只能用一次。":"请勿把 Key 发到聊天里。"}本机验证有效期为 180 天。</small>
         </form>}
         {status==="ready"&&view==="prefs"&&<>
           <h3>让小令主动读新笔记</h3>
-          <p>开启后，从此刻起，每轮查看微信读书「我的笔记」前 5 本书各自最近 20 条想法。新想法、对应摘录和章节会存入私人信箱，小令会主动留评。单独的划线由你挑选。</p>
+          <p>收发信无需微信读书。自动共读需先在「信箱绑定」里绑定 Key。开启后，从此刻起，每轮查看微信读书「我的笔记」前 5 本书各自最近 20 条想法。新想法、对应摘录和章节会存入私人信箱，小令会主动留评。单独的划线由你挑选。</p>
           <button type="button" className="lm-action" role="switch" aria-checked={!!prefs.since} disabled={busy} onClick={()=>void settings()}>{prefs.since?"已开启 · 点击关闭":"开启新笔记共读"}</button>
           {prefs.since>0&&<p>{prefs.checked?"上次查看 "+stamp(prefs.checked):"下轮开始查看"}{prefs.failed?" · 部分笔记未同步，下轮重试":""}</p>}
           <p>关闭后停止收取新想法，已寄出的信会保留。每天 02:00 至 07:30 安静休息。</p>
