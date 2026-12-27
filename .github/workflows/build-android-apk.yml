@@ -87,4 +87,19 @@ jobs:
             SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
+      - name: Package public Android verification tools
+        run: |
+          mkdir -p signing-tools/lib64 signing-tools/lib
+          bt="$ANDROID_HOME/build-tools/34.0.0"
+          cp "$bt/aapt" "$bt/zipalign" signing-tools/
+          cp "$bt/lib/apksigner.jar" signing-tools/lib/
+          cp -a "$bt/lib64/." signing-tools/lib64/
+          tar -czf android-verification-tools.tar.gz -C signing-tools .
+      - name: Upload verification tools for offline signing
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-verification-tools
+          path: android-verification-tools.tar.gz
+          if-no-files-found: error
+          retention-days: 30
       # Production signing and publication are separate. Never publish a disposable debug signer.
