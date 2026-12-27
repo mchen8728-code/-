@@ -9,6 +9,7 @@ import NativeUpdatePrompt from "./NativeUpdatePrompt";
 import "./update.css";
 import RoomPage from "@/app/room/page";
 import ReadingRoom from "@/app/reading-room";
+import AnnualPlan from "@/components/AnnualPlan";
 import SecondaryPageShell from "@/components/SecondaryPageShell";
 import "@/app/globals.css";
 
@@ -69,6 +70,7 @@ function NativeApp() {
   }, []);
 
   if (path === "/" || path === "/room") return <RoomPage />;
+  if (path === "/plan") return <SecondaryPageShell title="年度阅读计划"><AnnualPlan /></SecondaryPageShell>;
   const screen = screens[path as keyof typeof screens];
   if (!screen) return <RoomPage />;
   return <SecondaryPageShell title={screen[0]}><ReadingRoom section={screen[1]} /></SecondaryPageShell>;
